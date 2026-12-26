@@ -7,6 +7,12 @@ in a red rescue scarf dragging a giant croissant across a kitchen
 counter; it carries no text at all, so the joke reads wordlessly.
 The bundled file is a 1024x1024 JPEG under the 1 MiB gate cap, and
 the harness accepts PNG or JPEG bytes at the entry.png path.
+
+The copy is deliberately byte-for-byte: re-encoding the picture here
+would only risk softening the illustration or drifting its dimensions,
+while the gate already accepts the JPEG bytes as they are. Keeping
+this program a plain file copy also means the submitted image is
+exactly the one that was visually checked for stray text or letters.
 """
 
 import os
@@ -16,6 +22,8 @@ from pathlib import Path
 
 
 def output_dir() -> Path:
+    # The harness sets MAKEFUN_OUTPUT_DIR; /output is the documented
+    # fallback for a bare program/v1 run without that variable.
     configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if configured:
         return Path(configured)
@@ -23,6 +31,8 @@ def output_dir() -> Path:
 
 
 def main() -> int:
+    # Resolve entry.jpg relative to this file, not the caller's cwd,
+    # so the copy works no matter where the harness launches us from.
     here = Path(__file__).resolve().parent
     source = here / "entry.jpg"
     target_dir = output_dir()
